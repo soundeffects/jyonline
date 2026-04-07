@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Paper from '../components/Paper.astro';
+import PrintedImage from '../components/PrintedImage.astro';
+import CrtImage from '../components/CrtImage.astro';
+import Timeline from '../components/Timeline.astro';
+import ListView from '../components/ListView.astro';
+
+const postItems = [
+  { title: 'Getting Started with Astro', href: '/blog/getting-started', meta: '2026-03-15', tags: ['astro', 'tutorial'], description: 'A guide to building fast websites with Astro.' },
+  { title: 'Neobrutalism in Web Design', href: '/blog/neobrutalism', meta: '2026-02-28', tags: ['design', 'css'], description: 'Exploring the bold aesthetic of neobrutalism.' },
+  { title: 'Building a Personal Site', href: '/blog/personal-site', meta: '2026-01-10', tags: ['meta', 'personal'], description: 'Why every developer needs their own corner of the web.' },
+];
+
+const timelineItems = [
+  { date: '2026-03-15', title: 'Getting Started with Astro', href: '/blog/getting-started', tags: ['astro', 'tutorial'], description: 'A guide to building fast websites with Astro.' },
+  { date: '2026-02-28', title: 'Neobrutalism in Web Design', href: '/blog/neobrutalism', tags: ['design', 'css'], description: 'Exploring the bold aesthetic of neobrutalism.' },
+  { date: '2026-01-10', title: 'Building a Personal Site', href: '/blog/personal-site', tags: ['meta', 'personal'], description: 'Why every developer needs their own corner of the web.' },
+];
+---
+
+<BaseLayout title="Broadsheet">
+  <section class="hero">
+    <h1>Broadsheet</h1>
+    <p class="tagline">Developer, Designer, Writer</p>
+  </section>
+
+  <Paper>
+    <h2>About</h2>
+    <p>A personal site showcasing blog posts, portfolio work, and more.</p>
+  </Paper>
+
+  <h2>Sample Printed Image</h2>
+  <PrintedImage 
+    src="https://picsum.photos/800/400" 
+    alt="Sample printed image" 
+    caption="A sample printed image with caption"
+  />
+
+  <h2>Sample CRT Image</h2>
+  <CrtImage 
+    src="https://picsum.photos/800/400?grayscale" 
+    alt="Sample CRT image" 
+    caption="A sample CRT-styled image"
+  />
+
+  <h2>Recent Posts</h2>
+  <ListView items={postItems} />
+
+  <h2>Blog Timeline</h2>
+  <Timeline items={timelineItems} />
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 4rem 0;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+  }
+  .tagline {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+  }
+  section, h2 {
+    margin-bottom: 1.5rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+interface ListItem {
+  title: string;
+  href?: string;
+  description?: string;
+  meta?: string;
+  tags?: string[];
+}
+
+interface Props {
+  items: ListItem[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['list-view', className]}>
+  {items.map(item => (
+    <li class="list-item">
+      {item.href ? (
+        <a href={item.href} class="item-link">
+          <span class="item-title">{item.title}</span>
+          {item.meta && <span class="item-meta">{item.meta}</span>}
+          {item.tags && <div class="item-tags">{item.tags.map(tag => <span class="tag">{tag}</span>)}</div>}
+          {item.description && <p class="item-desc">{item.description}</p>}
+        </a>
+      ) : (
+        <>
+          <span class="item-title">{item.title}</span>
+          {item.meta && <span class="item-meta">{item.meta}</span>}
+          {item.tags && <div class="item-tags">{item.tags.map(tag => <span class="tag">{tag}</span>)}</div>}
+          {item.description && <p class="item-desc">{item.description}</p>}
+        </>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .list-view {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list-item {
+    border-bottom: 1px solid var(--paper-border);
+  }
+  .list-item:last-child {
+    border-bottom: none;
+  }
+  .item-link {
+    display: block;
+    padding: 1rem 0;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+  }
+  .item-link:hover {
+    text-decoration: none;
+    background: rgba(0,0,0,0.02);
+  }
+  .item-title {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .item-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+  }
+  .item-desc {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const links = [
+  { href: '/blog', label: 'Blog' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/resume', label: 'Resume' },
+  { href: '/links', label: 'Links' },
+];
+---
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">Broadsheet</a>
+    <div class="folder">
+      <ul class="nav-links">
+        {links.map((link, index) => (
+          <li>
+            <a 
+              href={link.href} 
+              class={`tab-${index} ${currentPath === link.href ? 'active' : ''}`}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="folder-body"></div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  :root {
+    --folder-tab-0: #e8dcc4;
+    --folder-tab-1: #ddcfbc;
+    --folder-tab-2: #d2c2b4;
+    --folder-tab-3: #c7b5ac;
+    --folder-tab-4: #bca8a4;
+    --folder-tab-hover: #e8dcc4;
+    --folder-body: #c9b896;
+    --folder-text: #5a4a3a;
+  }
+  .tab-0 { background: var(--folder-tab-0); }
+  .tab-0::before, .tab-0::after { background: var(--folder-tab-0); }
+  .tab-1 { background: var(--folder-tab-1); }
+  .tab-1::before, .tab-1::after { background: var(--folder-tab-1); }
+  .tab-2 { background: var(--folder-tab-2); }
+  .tab-2::before, .tab-2::after { background: var(--folder-tab-2); }
+  .tab-3 { background: var(--folder-tab-3); }
+  .tab-3::before, .tab-3::after { background: var(--folder-tab-3); }
+  .tab-4 { background: var(--folder-tab-4); }
+  .tab-4::before, .tab-4::after { background: var(--folder-tab-4); }
+
+  .nav-links {
+    display: flex;
+    width: max-content;
+    flex-wrap: nowrap;
+    padding: 10px 0 0 48px;
+    margin: 0;
+    list-style: none;
+  }
+  .folder {
+    position: relative;
+    display: inline-flex;
+    overflow: visible;
+    width: max-content;
+  }
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--folder-text);
+    text-decoration: none;
+    display: block;
+    padding: 0.5rem 1rem;
+    padding-top: 0.75rem;
+    position: relative;
+    transition: all 0.15s ease;
+    z-index: 1;
+    margin-right: 40px;
+    height: 60px;
+    transform: translateY(4px);
+  }
+  .nav-links a::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 0;
+    width: 32px;
+    height: 100%;
+    border-radius: 8px 0 0 0;
+    transform: skewX(-20deg);
+    z-index: -1;
+		transition: all 0.15s ease;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: 0;
+    width: 32px;
+    height: 100%;
+    border-radius: 0 8px 0 0;
+    transform: skewX(20deg);
+		z-index: -1;
+		transition: all 0.15s ease;
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: var(--folder-tab-hover);
+    color: var(--folder-text);
+    z-index: 2;
+    transform: translateY(1px);
+  }
+  .nav-links a:hover::before,
+	.nav-links a.active::before,
+  .nav-links a:hover::after,
+  .nav-links a.active::after {
+    background: var(--folder-tab-hover);
+  }
+
+  .folder-body {
+    position: absolute;
+    top: 100%;
+    left: 48px;
+    right: auto;
+    width: max-content;
+    height: 32px;
+		background: linear-gradient(to bottom, var(--folder-body) 8px, transparent);
+		border-radius: 8px 8px 0 0;
+		z-index: 3;
+  }
+</style>

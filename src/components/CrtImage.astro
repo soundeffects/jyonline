@@ -1,0 +1,66 @@
+---
+interface Props {  
+  src: string;
+  alt: string;
+  caption?: string;
+  class?: string;
+}
+
+const { src, alt, caption, class: className } = Astro.props;
+---
+<figure class:list={['crt-image', className]}>
+  <img src={src} alt={alt} />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .crt-image {
+    position: relative;
+    border: 3px solid var(--foreground);
+    margin: 1.5rem 0;
+  }
+  .crt-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: contrast(1.1) saturate(0.9);
+  }
+  .crt-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.1) 2px,
+      rgba(0, 0, 0, 0.1) 4px
+    );
+    pointer-events: none;
+  }
+  .crt-image figcaption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0.5rem;
+    background: var(--background);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes glitch {
+    0% { clip-path: inset(0 0 0 0); transform: translate(0); }
+    20% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+    40% { clip-path: inset(60% 0 10% 0); transform: translate(2px, -2px); }
+    60% { clip-path: inset(10% 0 40% 0); transform: translate(-1px, 1px); }
+    80% { clip-path: inset(40% 0 20% 0); transform: translate(1px, -1px); }
+    100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+  }
+  .crt-image.glitch {
+    animation: glitch 0.3s ease-out;
+  }
+</style>

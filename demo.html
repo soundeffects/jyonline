@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Broadsheet Design Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --fg: #f0f0f0;
+      --primary: #ff6b00;
+      --secondary: #00ff9f;
+      --accent: #ff00ff;
+      --grid: #1a1a1a;
+      --muted: #666666;
+      --paper-bg: #f5f5f0;
+      --paper-text: #2a2a2a;
+      --paper-border: #d0d0c8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+
+    /* Scanline Overlay */
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+      animation: scanline-move 8s linear infinite;
+    }
+
+    @keyframes scanline-move {
+      from { background-position: 0 0; }
+      to { background-position: 0 100px; }
+    }
+
+    /* Paper elements exclude scanlines - position above overlay */
+    .paper-section,
+    .list-section,
+    .paper-image {
+      position: relative;
+      z-index: 10000;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 3px solid var(--fg);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-image: 
+        radial-gradient(circle, var(--grid) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .nav-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--fg);
+      text-decoration: none;
+      padding: 0.5rem 0;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    /* Paper Sections */
+    .paper-section {
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      border: 1px solid var(--paper-border);
+      padding: 2rem;
+      transition: opacity 0.3s ease;
+      background-image: 
+        radial-gradient(circle, var(--paper-border) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .paper-section:hover {
+      opacity: 0.9;
+    }
+
+    .paper-section h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--paper-text);
+    }
+
+    .paper-section p {
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .paper-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* CRT Image */
+    .crt-wrapper {
+      position: relative;
+    }
+
+    .crt-frame {
+      position: relative;
+      border: 3px solid var(--fg);
+      overflow: hidden;
+    }
+
+    .crt-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: contrast(1.1) saturate(0.9);
+    }
+
+    .crt-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      pointer-events: none;
+    }
+
+    .crt-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at center,
+        transparent 0%,
+        rgba(0, 0, 0, 0.2) 100%
+      );
+      pointer-events: none;
+    }
+
+    @keyframes glitch {
+      0% { clip-path: inset(0 0 0 0); transform: translate(0); }
+      20% { clip-path: inset(15% 0 60% 0); transform: translate(-3px, 2px); }
+      40% { clip-path: inset(60% 0 10% 0); transform: translate(3px, -2px); }
+      60% { clip-path: inset(10% 0 40% 0); transform: translate(-2px, 1px); }
+      80% { clip-path: inset(40% 0 20% 0); transform: translate(2px, -1px); }
+      100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+    }
+
+    .glitching {
+      animation: glitch 0.3s ease-out;
+    }
+
+    .crt-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--secondary);
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .crt-label::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--secondary);
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Paper Image */
+    .paper-image {
+      border: 1px solid var(--paper-border);
+      padding: 0.5rem;
+      background: white;
+      background-image: 
+        radial-gradient(circle, var(--paper-border) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .paper-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: sepia(0.15) contrast(0.95);
+    }
+
+    .paper-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1.5rem;
+      border: 3px solid var(--fg);
+      background: var(--primary);
+      color: var(--fg);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg);
+    }
+
+    .btn-secondary:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    /* List Section */
+    .list-section {
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      border: 1px solid var(--paper-border);
+      padding: 2rem;
+      background-image: 
+        radial-gradient(circle, var(--paper-border) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .list-section h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--paper-text);
+    }
+
+    .post-list {
+      list-style: none;
+    }
+
+    .post-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--paper-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      transition: opacity 0.3s ease;
+    }
+
+    .post-item:last-child {
+      border-bottom: none;
+    }
+
+    .post-item:hover {
+      opacity: 0.8;
+    }
+
+    .post-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .post-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .post-tags {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.125rem 0.375rem;
+      background: var(--paper-text);
+      color: var(--paper-bg);
+    }
+
+    /* Section Headers */
+    h1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      
+      nav {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .nav-links {
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body class="scanlines">
+  <nav>
+    <div class="nav-brand">Broadsheet</div>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="#resume">Resume</a></li>
+      <li><a href="#links">Links</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header>
+      <h1>Design Demo</h1>
+      <p class="subtitle">Neobrutalism × Paper × CRT aesthetic</p>
+    </header>
+
+    <main>
+      <!-- Paper Content Section -->
+      <section class="paper-section">
+        <h2>Paper Content</h2>
+        <p>
+          This paragraph demonstrates the paper-styled content area. The background 
+          is faded white (#f5f5f0) with dark gray text (#2a2a2a), styled as if 
+          printed on actual paper. There are no drop shadows—just a subtle border 
+          to define the content boundary.
+        </p>
+        <p>
+          The typography uses IBM Plex Sans for readable body text, while 
+          JetBrains Mono handles headings with bold uppercase styling. Hover 
+          over this section to see the e-ink fade effect.
+        </p>
+        <p>
+          <button class="btn">Neobrutalist Button</button>
+        </p>
+      </section>
+
+      <!-- CRT Image Section -->
+      <div class="crt-wrapper">
+        <div class="crt-frame" id="crtFrame">
+          <img src="https://picsum.photos/seed/crt/600/400" alt="CRT styled placeholder">
+        </div>
+        <p class="crt-label">CRT Display // Click to glitch</p>
+      </div>
+
+      <!-- Paper Image Section -->
+      <div>
+        <div class="paper-image">
+          <img src="https://picsum.photos/seed/paper/600/400" alt="Paper styled placeholder">
+        </div>
+        <p class="paper-label">Printed Photograph</p>
+      </div>
+
+      <!-- List Section -->
+      <section class="list-section" id="blog">
+        <h2>Recent Posts</h2>
+        <ul class="post-list">
+          <li class="post-item">
+            <div>
+              <div class="post-title">Building a Personal Website with Astro</div>
+              <div class="post-tags">
+                <span class="tag">astro</span>
+                <span class="tag">webdev</span>
+              </div>
+            </div>
+            <span class="post-date">2024-01-15</span>
+          </li>
+          <li class="post-item">
+            <div>
+              <div class="post-title">Design Principles for Developer Portfolios</div>
+              <div class="post-tags">
+                <span class="tag">design</span>
+                <span class="tag">career</span>
+              </div>
+            </div>
+            <span class="post-date">2024-01-08</span>
+          </li>
+          <li class="post-item">
+            <div>
+              <div class="post-title">Rust for JavaScript Developers</div>
+              <div class="post-tags">
+                <span class="tag">rust</span>
+                <span class="tag">tutorial</span>
+              </div>
+            </div>
+            <span class="post-date">2024-01-01</span>
+          </li>
+        </ul>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Glitch effect on click for CRT image
+    const crtFrame = document.getElementById('crtFrame');
+    crtFrame.addEventListener('click', () => {
+      crtFrame.classList.add('glitching');
+      setTimeout(() => {
+        crtFrame.classList.remove('glitching');
+      }, 300);
+    });
+  </script>
+</body>
+</html>

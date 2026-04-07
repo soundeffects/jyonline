@@ -1,0 +1,28 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['paper', 'paper-fade', className]}>
+  <slot />
+</div>
+
+<style>
+  .paper {
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    border: 1px solid var(--paper-border);
+    padding: 2rem;
+    background-image: radial-gradient(circle, var(--paper-border) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .paper-fade {
+    transition: opacity 0.3s ease;
+  }
+  .paper-fade:hover {
+    opacity: 0.9;
+  }
+</style>
